@@ -47,3 +47,75 @@ form.addEventListener('submit', async (e) => {
         messageArea.textContent = "PokeAPI couldn't be reached.";
     }
 });
+
+const log = document.getElementById('log');
+let battleCount = 0;
+
+function buildBattleCard(poke1, poke2) {
+    const stat1 = poke1.stats.reduce((sum, stat) => sum + stat.base_stat, 0);
+    const stat2 = poke2.stats.reduce((sum, stat) => sum + stat.base_stat, 0);
+
+    const card = document.createElement('div');
+    card.className = 'battle-card';
+
+    const result = document.createElement('h3');
+    if (stat1 > stat2) {
+        result.textContent = `${poke1.name} wins!`;
+    } else if (stat2 > stat1) {
+        result.textContent = `${poke2.name} wins!`;
+    } else {
+        result.textContent = "It's a tie!";
+    }
+    card.appendChild(result);
+
+    const competitors = document.createElement('div');
+    competitors.className = 'competitors';
+
+    // Build first Pokemon
+    competitors.appendChild(createPokemonDisplay(poke1, stat1, stat1 > stat2));
+    // Build second Pokemon
+    competitors.appendChild(createPokemonDisplay(poke2, stat2, stat2 > stat1));
+
+    card.appendChild(competitors);
+
+    // Remove Button
+    const removeBtn = document.createElement('button');
+    removeBtn.textContent = 'Remove';
+    removeBtn.addEventListener('click', () => {
+        card.remove();
+        updateCount(-1);
+    });
+    card.appendChild(removeBtn);
+
+    log.appendChild(card);
+    updateCount(1);
+}
+
+function createPokemonDisplay(data, totalStats, isWinner) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'pokemon';
+
+    const img = document.createElement('img');
+    img.setAttribute('src', data.sprites.front_default);
+    img.setAttribute('alt', data.name);
+    wrapper.appendChild(img);
+
+    const info = document.createElement('div');
+    
+    const nameEl = document.createElement('strong');
+    nameEl.textContent = data.name;
+    if (isWinner) nameEl.style.color = 'green';
+    
+    const typesEl = document.createElement('div');
+    typesEl.textContent = data.types.map(t => t.type.name).join(', ');
+    
+    const statsEl = document.createElement('div');
+    statsEl.textContent = `Total stats: ${totalStats}`;
+
+    info.appendChild(nameEl);
+    info.appendChild(typesEl);
+    info.appendChild(statsEl);
+    wrapper.appendChild(info);
+
+    return wrapper;
+}
