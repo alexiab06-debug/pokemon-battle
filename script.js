@@ -119,3 +119,18 @@ function createPokemonDisplay(data, totalStats, isWinner) {
 
     return wrapper;
 }
+
+const countDisplay = document.getElementById('battle-count');
+const clearAllBtn = document.getElementById('clear-all');
+
+function updateCount(change) {
+    battleCount += change;
+    countDisplay.textContent = `${battleCount} battle${battleCount === 1 ? '' : 's'}`;
+}
+
+clearAllBtn.addEventListener('click', () => {
+    log.innerHTML = '';
+    messageArea.textContent = '';
+    battleCount = 0;
+    updateCount(0);
+});
