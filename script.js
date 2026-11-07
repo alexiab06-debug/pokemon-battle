@@ -23,5 +23,27 @@ form.addEventListener('submit', async (e) => {
     input1.value = "";
     input2.value = "";
 
-    // Next step: Fetch data here
+    try {
+        const [res1, res2] = await Promise.all([
+            fetch(`https://pokeapi.co/api/v2/pokemon/${name1}`),
+            fetch(`https://pokeapi.co/api/v2/pokemon/${name2}`)
+        ]);
+
+        if (!res1.ok) {
+            messageArea.textContent = `Could not find Pokemon named ${name1}.`;
+            return;
+        }
+        if (!res2.ok) {
+            messageArea.textContent = `Could not find Pokemon named ${name2}.`;
+            return;
+        }
+
+        const data1 = await res1.json();
+        const data2 = await res2.json();
+
+        buildBattleCard(data1, data2);
+
+    } catch (error) {
+        messageArea.textContent = "PokeAPI couldn't be reached.";
+    }
 });
